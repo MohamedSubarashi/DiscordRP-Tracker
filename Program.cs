@@ -158,8 +158,9 @@ public class MainForm : Form
     public MainForm()
     {
         Text = "Discord RPC Tracker";
-        Size = new Size(800, 480);
-        MinimumSize = new Size(800, 480);
+        Size = new Size(1280, 720);
+        MinimumSize = new Size(1280, 720);
+        MaximumSize = new Size(1280, 720);
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
@@ -233,54 +234,29 @@ public class MainForm : Form
 
     private void _setupUI()
     {
-        _menuStrip = new MenuStrip();
-        
-        var fileMenu = new ToolStripMenuItem("File");
-        var aboutMenuItem = new ToolStripMenuItem("About", null, (s, e) => _showAbout());
-        var updateMenuItem = new ToolStripMenuItem("Check for Updates", null, async (s, e) => await _checkForUpdates());
-        var exitMenuItem = new ToolStripMenuItem("Exit", null, (s, e) => { _cleanup(); Application.Exit(); });
-        
-        fileMenu.DropDownItems.AddRange(new ToolStripItem[] { updateMenuItem, new ToolStripSeparator(), aboutMenuItem, new ToolStripSeparator(), exitMenuItem });
-        _menuStrip.Items.Add(fileMenu);
-        MainMenuStrip = _menuStrip;
-        Controls.Add(_menuStrip);
-
-        _header = new Panel() { Dock = DockStyle.Top, Height = 80, Padding = new Padding(0, 30, 0, 0) };
+        _header = new Panel() { Dock = DockStyle.Top, Height = 70, BackColor = Color.FromArgb(22, 33, 62) };
         Controls.Add(_header);
 
         _lblTitle = new Label()
         {
             Text = "Discord RPC Tracker",
             Font = new Font("Segoe UI", 20, FontStyle.Bold),
-            AutoSize = true
+            AutoSize = true,
+            Location = new Point(20, 12)
         };
-        _lblTitle.Location = new Point(20, 15);
         _header.Controls.Add(_lblTitle);
 
-        _lblVersion = new Label()
+        _lblStatus = new Label()
         {
-            Text = $"v{CURRENT_VERSION}",
-            Font = new Font("Segoe UI", 9),
-            AutoSize = true
+            Text = "Disconnected",
+            Font = new Font("Segoe UI", 10),
+            AutoSize = true,
+            Location = new Point(20, 45)
         };
-        _lblVersion.Location = new Point(250, 22);
-        _header.Controls.Add(_lblVersion);
+        _header.Controls.Add(_lblStatus);
 
-        var btnFrame = new Panel() { Dock = DockStyle.Right, Width = 170 };
-        _header.Controls.Add(btnFrame);
-
-        _btnTheme = new System.Windows.Forms.Button()
-        {
-            Text = "Light Mode",
-            Font = new Font("Segoe UI", 9),
-            FlatStyle = FlatStyle.Flat,
-            Cursor = Cursors.Hand,
-            Size = new Size(100, 28)
-        };
-        _btnTheme.FlatAppearance.BorderSize = 0;
-        _btnTheme.Location = new Point(10, 8);
-        _btnTheme.Click += (s, e) => _toggleTheme();
-        btnFrame.Controls.Add(_btnTheme);
+        var btnPanel = new Panel() { Dock = DockStyle.Right, Width = 170 };
+        _header.Controls.Add(btnPanel);
 
         _btnConnect = new System.Windows.Forms.Button()
         {
@@ -288,119 +264,161 @@ public class MainForm : Form
             Font = new Font("Segoe UI", 10, FontStyle.Bold),
             FlatStyle = FlatStyle.Flat,
             Cursor = Cursors.Hand,
-            Size = new Size(100, 30)
+            Size = new Size(75, 30)
         };
         _btnConnect.FlatAppearance.BorderSize = 0;
-        _btnConnect.Location = new Point(10, 42);
+        _btnConnect.Location = new Point(5, 10);
         _btnConnect.Click += BtnConnect_Click;
-        btnFrame.Controls.Add(_btnConnect);
+        btnPanel.Controls.Add(_btnConnect);
 
-        _lblStatus = new Label()
+        _btnTheme = new System.Windows.Forms.Button()
         {
-            Text = "Disconnected",
-            Font = new Font("Segoe UI", 10),
-            AutoSize = true
+            Text = "Light",
+            Font = new Font("Segoe UI", 9),
+            FlatStyle = FlatStyle.Flat,
+            Cursor = Cursors.Hand,
+            Size = new Size(55, 28)
         };
-        _lblStatus.Location = new Point(20, 58);
-        _header.Controls.Add(_lblStatus);
+        _btnTheme.FlatAppearance.BorderSize = 0;
+        _btnTheme.Location = new Point(85, 10);
+        _btnTheme.Click += (s, e) => _toggleTheme();
+        btnPanel.Controls.Add(_btnTheme);
 
-        _activityCard = new Panel()
-        {
-            Dock = DockStyle.Fill
-        };
+        _activityCard = new Panel() { Dock = DockStyle.Fill };
         Controls.Add(_activityCard);
 
-        _centerPanel = new Panel()
+        var centerPanel = new TableLayoutPanel()
         {
-            Size = new Size(600, 250),
-            BackColor = Color.Transparent
+            Dock = DockStyle.Fill,
+            RowCount = 5,
+            ColumnCount = 1
         };
-        _centerPanel.Location = new Point((ClientSize.Width - 600) / 2, (ClientSize.Height - 250) / 2 - 20);
-        _activityCard.Controls.Add(_centerPanel);
+        centerPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 25));
+        centerPanel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        centerPanel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        centerPanel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        centerPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 25));
+        _activityCard.Controls.Add(centerPanel);
 
         _lblIcon = new Label()
         {
             Text = "🎯",
             Font = new Font("Segoe UI", 48),
             AutoSize = true,
-            TextAlign = ContentAlignment.TopCenter
+            TextAlign = ContentAlignment.MiddleCenter,
+            Dock = DockStyle.Fill
         };
-        _lblIcon.Location = new Point(250, 0);
-        _centerPanel.Controls.Add(_lblIcon);
+        centerPanel.Controls.Add(_lblIcon, 0, 0);
 
         _lblActivityType = new Label()
         {
             Text = "No Activity",
             Font = new Font("Segoe UI", 24, FontStyle.Bold),
             AutoSize = true,
-            TextAlign = ContentAlignment.TopCenter
+            TextAlign = ContentAlignment.MiddleCenter,
+            Dock = DockStyle.Top
         };
-        _lblActivityType.Location = new Point(0, 70);
-        _lblActivityType.Size = new Size(600, 30);
-        _centerPanel.Controls.Add(_lblActivityType);
+        centerPanel.Controls.Add(_lblActivityType, 0, 1);
 
         _lblActivityDetail = new Label()
         {
             Text = "Click Connect to start tracking",
             Font = new Font("Segoe UI", 14),
             AutoSize = true,
-            TextAlign = ContentAlignment.TopCenter
+            TextAlign = ContentAlignment.MiddleCenter,
+            Dock = DockStyle.Top
         };
-        _lblActivityDetail.Location = new Point(0, 110);
-        _lblActivityDetail.Size = new Size(600, 25);
-        _centerPanel.Controls.Add(_lblActivityDetail);
-
-        _lblError = new Label()
-        {
-            Text = "",
-            Font = new Font("Segoe UI", 10),
-            AutoSize = true,
-            TextAlign = ContentAlignment.TopCenter,
-            ForeColor = Color.FromArgb(255, 107, 107)
-        };
-        _lblError.Location = new Point(0, 145);
-        _lblError.Size = new Size(600, 20);
-        _centerPanel.Controls.Add(_lblError);
+        centerPanel.Controls.Add(_lblActivityDetail, 0, 2);
 
         _lblHelp = new Label()
         {
             Text = "Go to Discord Settings → Activity Settings → Add it",
             Font = new Font("Segoe UI", 9),
             AutoSize = true,
-            TextAlign = ContentAlignment.TopCenter
+            TextAlign = ContentAlignment.MiddleCenter,
+            Dock = DockStyle.Top
         };
-        _lblHelp.Location = new Point(0, 175);
-        _lblHelp.Size = new Size(600, 20);
-        _centerPanel.Controls.Add(_lblHelp);
+        centerPanel.Controls.Add(_lblHelp, 0, 3);
 
-        _footer = new Panel() { Dock = DockStyle.Bottom, Height = 50 };
+        _footer = new Panel() { Dock = DockStyle.Bottom, Height = 50, BackColor = Color.FromArgb(22, 33, 62) };
         Controls.Add(_footer);
-
-        var settingsPanel = new Panel() { Location = new Point(20, 12), Size = new Size(250, 30) };
-        _footer.Controls.Add(settingsPanel);
 
         var chkAutoStart = new CheckBox()
         {
             Text = "Start with Windows",
             AutoSize = true,
-            Location = new Point(0, 5)
+            Location = new Point(20, 15)
         };
         chkAutoStart.Checked = _isAutoStartEnabled();
         chkAutoStart.CheckedChanged += (s, e) => _setAutoStart(chkAutoStart.Checked);
-        settingsPanel.Controls.Add(chkAutoStart);
+        _footer.Controls.Add(chkAutoStart);
+
+        _lblError = new Label()
+        {
+            Text = "",
+            Font = new Font("Segoe UI", 10),
+            AutoSize = true,
+            TextAlign = ContentAlignment.MiddleCenter,
+            ForeColor = Color.FromArgb(255, 107, 107),
+            Location = new Point(180, 15),
+            Size = new Size(200, 20)
+        };
+        _footer.Controls.Add(_lblError);
+
+        var footerRightPanel = new Panel() { Dock = DockStyle.Right, Width = 420 };
+        _footer.Controls.Add(footerRightPanel);
+
+        var btnUpdates = new System.Windows.Forms.Button()
+        {
+            Text = "Check Updates",
+            Font = new Font("Segoe UI", 9),
+            FlatStyle = FlatStyle.Flat,
+            Cursor = Cursors.Hand,
+            Size = new Size(85, 28)
+        };
+        btnUpdates.FlatAppearance.BorderSize = 0;
+        btnUpdates.Location = new Point(0, 10);
+        btnUpdates.Click += async (s, e) => await _checkForUpdates();
+        footerRightPanel.Controls.Add(btnUpdates);
+
+        var btnAbout = new System.Windows.Forms.Button()
+        {
+            Text = "About",
+            Font = new Font("Segoe UI", 9),
+            FlatStyle = FlatStyle.Flat,
+            Cursor = Cursors.Hand,
+            Size = new Size(60, 28)
+        };
+        btnAbout.FlatAppearance.BorderSize = 0;
+        btnAbout.Location = new Point(90, 10);
+        btnAbout.Click += (s, e) => _showAbout();
+        footerRightPanel.Controls.Add(btnAbout);
+
+        var btnExit = new System.Windows.Forms.Button()
+        {
+            Text = "Exit",
+            Font = new Font("Segoe UI", 9),
+            FlatStyle = FlatStyle.Flat,
+            Cursor = Cursors.Hand,
+            Size = new Size(50, 28)
+        };
+        btnExit.FlatAppearance.BorderSize = 0;
+        btnExit.Location = new Point(155, 10);
+        btnExit.Click += (s, e) => { _cleanup(); Application.Exit(); };
+        footerRightPanel.Controls.Add(btnExit);
 
         _btnDonate = new System.Windows.Forms.Button()
         {
-            Text = "☕ Donate with Ko-fi",
-            Font = new Font("Segoe UI", 10, FontStyle.Bold),
+            Text = "☕ Donate",
+            Font = new Font("Segoe UI", 9, FontStyle.Bold),
             FlatStyle = FlatStyle.Flat,
             Cursor = Cursors.Hand,
-            Size = new Size(160, 32)
+            Size = new Size(80, 28)
         };
         _btnDonate.FlatAppearance.BorderSize = 0;
-        _btnDonate.Location = new Point(620, 9);
+        _btnDonate.Location = new Point(215, 10);
         _btnDonate.Click += (s, e) => Process.Start(new ProcessStartInfo { FileName = "https://ko-fi.com/mohamedsubarashi", UseShellExecute = true });
-        _footer.Controls.Add(_btnDonate);
+        footerRightPanel.Controls.Add(_btnDonate);
     }
 
     private bool _isAutoStartEnabled()
@@ -935,8 +953,12 @@ public class MainForm : Form
             _lblError.Text = "Checking for updates...";
             _lblError.ForeColor = Color.FromArgb(78, 204, 163);
             
-            var response = await _httpClient.GetStringAsync($"https://api.github.com/repos/{GITHUB_REPO}/releases/latest");
-            var json = JsonDocument.Parse(response);
+            var request = new HttpRequestMessage(HttpMethod.Get, $"https://api.github.com/repos/{GITHUB_REPO}/releases/latest");
+            request.Headers.UserAgent.ParseAdd("DiscordRP-Tracker");
+            
+            var response = await _httpClient.SendAsync(request);
+            response.EnsureSuccessStatusCode();
+            var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
             var tagName = json.RootElement.GetProperty("tag_name").GetString() ?? "";
             var latestVersion = tagName.TrimStart('v');
             
