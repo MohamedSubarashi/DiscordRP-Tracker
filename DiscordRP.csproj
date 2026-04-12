@@ -8,9 +8,16 @@
     <ApplicationIcon>app.ico</ApplicationIcon>
     <AssemblyName>DiscordRP</AssemblyName>
     <RootNamespace>DiscordRP</RootNamespace>
-    <Version>1.0.0</Version>
-    <Authors>Your Name</Authors>
-    <Description>Discord Rich Presence Tracker</Description>
+    <Version>1.1.0</Version>
+    <FileVersion>1.1.0.0</FileVersion>
+    <AssemblyVersion>1.1.0.0</AssemblyVersion>
+    <Company>MohamedSubarashi</Company>
+    <Product>DiscordRP Tracker</Product>
+    <Description>Discord Rich Presence Tracker - Automatically track your activity and display it on Discord</Description>
+    <Copyright>Copyright (c) 2026 MohamedSubarashi</Copyright>
+    <Authors>MohamedSubarashi</Authors>
+    <RepositoryUrl>https://github.com/MohamedSubarashi/DiscordRP-Tracker</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/MohamedSubarashi/DiscordRP-Tracker</PackageProjectUrl>
   </PropertyGroup>
 
   <ItemGroup>

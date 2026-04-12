@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="DiscordRP Tracker"
+           Manufacturer="DiscordRP"
+           Version="1.0.0.0"
+           UpgradeCode="F1C2D3E4-A5B6-4C7D-8E9F-0A1B2C3D4E5F"
+           Compressed="yes"
+           InstallerVersion="500">
+
+    <StandardDirectory Id="ProgramFilesFolder">
+      <Directory Id="INSTALLFOLDER" Name="DiscordRP Tracker">
+        <Component Id="MainExecutable" Guid="*">
+          <File Id="DiscordRPExe" Source="publish\installer\DiscordRP.exe" KeyPath="yes">
+            <Shortcut Id="DesktopShortcut"
+                      Directory="DesktopFolder"
+                      Name="DiscordRP Tracker"
+                      WorkingDirectory="INSTALLFOLDER"
+                      Advertise="yes" />
+          </File>
+        </Component>
+        <Component Id="AppIcon" Guid="*">
+          <File Source="app.ico" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="DiscordRP Tracker">
+        <Component Id="ApplicationShortcut" Guid="*">
+          <Shortcut Id="ApplicationStartMenuShortcut"
+                    Name="DiscordRP Tracker"
+                    Description="Discord Rich Presence Tracker"
+                    Target="[INSTALLFOLDER]DiscordRP.exe"
+                    WorkingDirectory="INSTALLFOLDER" />
+          <RemoveFolder Id="CleanUpShortCut" Directory="ApplicationProgramsFolder" On="uninstall" />
+          <RegistryValue Root="HKCU" Key="Software\DiscordRP" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+  </Package>
+</Wix>

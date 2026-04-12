@@ -1,9 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Drawing;
 using System.IO;
+using System.Net.Http;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.Json;
 using System.Threading;
 using System.Windows.Forms;
 using DiscordRPC;
@@ -30,6 +34,10 @@ public class MainForm : Form
     private bool _connected = false;
     private Thread? _monitorThread;
     private bool _monitorRunning = false;
+    
+    private const string GITHUB_REPO = "MohamedSubarashi/DiscordRP-Tracker";
+    private const string CURRENT_VERSION = "1.1.0";
+    private static readonly HttpClient _httpClient = new();
 
     private Label _lblTitle = new();
     private Label _lblStatus = new();
@@ -38,6 +46,8 @@ public class MainForm : Form
     private Label _lblActivityDetail = new();
     private Label _lblError = new();
     private Label _lblHelp = new();
+    private Label _lblVersion = new();
+    private Label _lblUpdateStatus = new();
 
     private System.Windows.Forms.Button _btnTheme = new();
     private System.Windows.Forms.Button _btnConnect = new();
@@ -46,6 +56,7 @@ public class MainForm : Form
     private Panel _activityCard = new();
     private Panel _footer = new();
     private Panel _centerPanel = new();
+    private MenuStrip _menuStrip = new();
     private NotifyIcon? _notifyIcon;
     private ContextMenuStrip? _trayMenu;
     private bool _minimizeToTray = true;
@@ -183,12 +194,12 @@ public class MainForm : Form
     {
         _trayMenu = new ContextMenuStrip();
         
-        var showItem = new ToolStripMenuItem("Show", null, (s, e) => { Show(); WindowState = FormWindowState.Normal; Activate(); });
+        var openItem = new ToolStripMenuItem("Open", null, (s, e) => { Show(); WindowState = FormWindowState.Normal; Activate(); });
         var statusItem = new ToolStripMenuItem("Status: Disconnected") { Enabled = false };
         var separator = new ToolStripSeparator();
-        var exitItem = new ToolStripMenuItem("Exit", null, (s, e) => { _cleanup(); Application.Exit(); });
+        var quitItem = new ToolStripMenuItem("Quit", null, (s, e) => { _cleanup(); Application.Exit(); });
         
-        _trayMenu.Items.AddRange(new ToolStripItem[] { showItem, statusItem, separator, exitItem });
+        _trayMenu.Items.AddRange(new ToolStripItem[] { openItem, statusItem, separator, quitItem });
 
         string trayIconPath = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "app.ico");
         if (File.Exists(trayIconPath))
@@ -222,7 +233,19 @@ public class MainForm : Form
 
     private void _setupUI()
     {
-        _header = new Panel() { Dock = DockStyle.Top, Height = 80 };
+        _menuStrip = new MenuStrip();
+        
+        var fileMenu = new ToolStripMenuItem("File");
+        var aboutMenuItem = new ToolStripMenuItem("About", null, (s, e) => _showAbout());
+        var updateMenuItem = new ToolStripMenuItem("Check for Updates", null, async (s, e) => await _checkForUpdates());
+        var exitMenuItem = new ToolStripMenuItem("Exit", null, (s, e) => { _cleanup(); Application.Exit(); });
+        
+        fileMenu.DropDownItems.AddRange(new ToolStripItem[] { updateMenuItem, new ToolStripSeparator(), aboutMenuItem, new ToolStripSeparator(), exitMenuItem });
+        _menuStrip.Items.Add(fileMenu);
+        MainMenuStrip = _menuStrip;
+        Controls.Add(_menuStrip);
+
+        _header = new Panel() { Dock = DockStyle.Top, Height = 80, Padding = new Padding(0, 30, 0, 0) };
         Controls.Add(_header);
 
         _lblTitle = new Label()
@@ -233,6 +256,15 @@ public class MainForm : Form
         };
         _lblTitle.Location = new Point(20, 15);
         _header.Controls.Add(_lblTitle);
+
+        _lblVersion = new Label()
+        {
+            Text = $"v{CURRENT_VERSION}",
+            Font = new Font("Segoe UI", 9),
+            AutoSize = true
+        };
+        _lblVersion.Location = new Point(250, 22);
+        _header.Controls.Add(_lblVersion);
 
         var btnFrame = new Panel() { Dock = DockStyle.Right, Width = 170 };
         _header.Controls.Add(btnFrame);
@@ -797,13 +829,192 @@ public class MainForm : Form
         _client.SetPresence(_presence);
     }
 
+    private void _showAbout()
+    {
+        var aboutForm = new Form()
+        {
+            Text = "About DiscordRPC Tracker",
+            Size = new Size(400, 350),
+            StartPosition = FormStartPosition.CenterParent,
+            FormBorderStyle = FormBorderStyle.FixedDialog,
+            MaximizeBox = false,
+            MinimizeBox = false
+        };
+
+        var panel = new Panel() { Dock = DockStyle.Fill, Padding = new Padding(20) };
+        aboutForm.Controls.Add(panel);
+
+        var iconLabel = new Label()
+        {
+            Text = "🎯",
+            Font = new Font("Segoe UI", 48),
+            TextAlign = ContentAlignment.MiddleCenter,
+            Location = new Point(140, 20),
+            Size = new Size(100, 60)
+        };
+        panel.Controls.Add(iconLabel);
+
+        var titleLabel = new Label()
+        {
+            Text = "DiscordRPC Tracker",
+            Font = new Font("Segoe UI", 18, FontStyle.Bold),
+            TextAlign = ContentAlignment.MiddleCenter,
+            Location = new Point(0, 90),
+            Size = new Size(360, 30)
+        };
+        panel.Controls.Add(titleLabel);
+
+        var versionLabel = new Label()
+        {
+            Text = $"Version {CURRENT_VERSION}",
+            Font = new Font("Segoe UI", 10),
+            TextAlign = ContentAlignment.MiddleCenter,
+            ForeColor = Color.Gray,
+            Location = new Point(0, 120),
+            Size = new Size(360, 20)
+        };
+        panel.Controls.Add(versionLabel);
+
+        var developerLabel = new Label()
+        {
+            Text = "Developed by",
+            Font = new Font("Segoe UI", 9),
+            TextAlign = ContentAlignment.MiddleCenter,
+            Location = new Point(0, 160),
+            Size = new Size(360, 20)
+        };
+        panel.Controls.Add(developerLabel);
+
+        var linkLabel = new LinkLabel()
+        {
+            Text = "github.com/MohamedSubarashi",
+            Font = new Font("Segoe UI", 11),
+            TextAlign = ContentAlignment.MiddleCenter,
+            Location = new Point(0, 180),
+            Size = new Size(360, 25),
+            LinkColor = Color.FromArgb(66, 133, 244)
+        };
+        linkLabel.LinkClicked += (s, e) => Process.Start(new ProcessStartInfo { FileName = "https://github.com/MohamedSubarashi", UseShellExecute = true });
+        panel.Controls.Add(linkLabel);
+
+        var donateBtn = new System.Windows.Forms.Button()
+        {
+            Text = "☕ Donate with Ko-fi",
+            Font = new Font("Segoe UI", 10, FontStyle.Bold),
+            FlatStyle = FlatStyle.Flat,
+            BackColor = Color.FromArgb(233, 69, 96),
+            ForeColor = Color.White,
+            Location = new Point(100, 220),
+            Size = new Size(180, 40),
+            Cursor = Cursors.Hand
+        };
+        donateBtn.FlatAppearance.BorderSize = 0;
+        donateBtn.Click += (s, e) => Process.Start(new ProcessStartInfo { FileName = "https://ko-fi.com/mohamedsubarashi", UseShellExecute = true });
+        panel.Controls.Add(donateBtn);
+
+        var closeBtn = new System.Windows.Forms.Button()
+        {
+            Text = "Close",
+            Font = new Font("Segoe UI", 10),
+            FlatStyle = FlatStyle.Flat,
+            Location = new Point(145, 275),
+            Size = new Size(90, 35),
+            Cursor = Cursors.Hand
+        };
+        closeBtn.FlatAppearance.BorderSize = 0;
+        closeBtn.Click += (s, e) => aboutForm.Close();
+        panel.Controls.Add(closeBtn);
+
+        aboutForm.ShowDialog();
+    }
+
+    private async Task _checkForUpdates()
+    {
+        try
+        {
+            _lblError.Text = "Checking for updates...";
+            _lblError.ForeColor = Color.FromArgb(78, 204, 163);
+            
+            var response = await _httpClient.GetStringAsync($"https://api.github.com/repos/{GITHUB_REPO}/releases/latest");
+            var json = JsonDocument.Parse(response);
+            var tagName = json.RootElement.GetProperty("tag_name").GetString() ?? "";
+            var latestVersion = tagName.TrimStart('v');
+            
+            if (IsNewerVersion(latestVersion, CURRENT_VERSION))
+            {
+                var result = MessageBox.Show(
+                    $"A new version ({latestVersion}) is available!\n\nWould you like to download it?",
+                    "Update Available",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Information);
+                
+                if (result == DialogResult.Yes)
+                {
+                    Process.Start(new ProcessStartInfo { FileName = $"https://github.com/{GITHUB_REPO}/releases/latest", UseShellExecute = true });
+                }
+            }
+            else
+            {
+                _lblError.Text = "You are using the latest version!";
+                _lblError.ForeColor = Color.FromArgb(78, 204, 163);
+                await Task.Delay(3000);
+                _lblError.Text = "";
+            }
+        }
+        catch (Exception ex)
+        {
+            _lblError.Text = "Failed to check for updates";
+            _lblError.ForeColor = Color.FromArgb(255, 107, 107);
+            _log($"Update check failed: {ex.Message}");
+        }
+    }
+
+    private bool IsNewerVersion(string latest, string current)
+    {
+        try
+        {
+            var latestParts = latest.Split('.').Select(int.Parse).ToArray();
+            var currentParts = current.Split('.').Select(int.Parse).ToArray();
+            
+            for (int i = 0; i < Math.Max(latestParts.Length, currentParts.Length); i++)
+            {
+                int latestPart = i < latestParts.Length ? latestParts[i] : 0;
+                int currentPart = i < currentParts.Length ? currentParts[i] : 0;
+                
+                if (latestPart > currentPart) return true;
+                if (latestPart < currentPart) return false;
+            }
+        }
+        catch { }
+        return false;
+    }
+
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
-        if (_minimizeToTray && e.CloseReason == CloseReason.UserClosing)
+        if (e.CloseReason == CloseReason.UserClosing)
         {
-            e.Cancel = true;
-            Hide();
-            _log("Minimized to tray");
+            var result = MessageBox.Show(
+                "What would you like to do?",
+                "DiscordRPC Tracker",
+                MessageBoxButtons.YesNoCancel,
+                MessageBoxIcon.Question,
+                MessageBoxDefaultButton.Button1);
+
+            if (result == DialogResult.Yes)
+            {
+                e.Cancel = true;
+                Hide();
+                _log("Minimized to tray");
+            }
+            else if (result == DialogResult.No)
+            {
+                _cleanup();
+                base.OnFormClosing(e);
+            }
+            else
+            {
+                e.Cancel = true;
+            }
         }
         else
         {
