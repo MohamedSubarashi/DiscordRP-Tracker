@@ -8,9 +8,9 @@
     <ApplicationIcon>app.ico</ApplicationIcon>
     <AssemblyName>DiscordRP</AssemblyName>
     <RootNamespace>DiscordRP</RootNamespace>
-    <Version>1.1.0</Version>
-    <FileVersion>1.1.0.0</FileVersion>
-    <AssemblyVersion>1.1.0.0</AssemblyVersion>
+    <Version>1.2.0</Version>
+    <FileVersion>1.2.0.0</FileVersion>
+    <AssemblyVersion>1.2.0.0</AssemblyVersion>
     <Company>MohamedSubarashi</Company>
     <Product>DiscordRP Tracker</Product>
     <Description>Discord Rich Presence Tracker - Automatically track your activity and display it on Discord</Description>
