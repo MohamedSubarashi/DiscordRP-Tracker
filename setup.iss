@@ -1,7 +1,7 @@
 ; DiscordRP Tracker Inno Setup Script
 
 #define MyAppName "DiscordRP Tracker"
-#define MyAppVersion "1.2.0"
+#define MyAppVersion "1.3.0"
 #define MyAppPublisher "MohamedSubarashi"
 #define MyAppURL "https://github.com/MohamedSubarashi/DiscordRP-Tracker"
 #define MyAppExeName "DiscordRP.exe"

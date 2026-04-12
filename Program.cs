@@ -36,7 +36,7 @@ public class MainForm : Form
     private bool _monitorRunning = false;
     
     private const string GITHUB_REPO = "MohamedSubarashi/DiscordRP-Tracker";
-    private const string CURRENT_VERSION = "1.2.0";
+    private const string CURRENT_VERSION = "1.3.0";
     private static readonly HttpClient _httpClient = new();
 
     private Label _lblTitle = new();
